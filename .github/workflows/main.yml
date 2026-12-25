@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get project files
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install Java
@@ -25,11 +25,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Install Android SDK packages
+      - name: Prepare Android SDK
         run: |
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -43,9 +43,8 @@ jobs:
         working-directory: JARVIS-Android-Starter
         run: gradle assembleDebug
 
-      - name: Upload JARVIS APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: JARVIS-Android-APK
           path: JARVIS-Android-Starter/app/build/outputs/apk/debug/app-debug.apk
-
